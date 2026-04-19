@@ -1,0 +1,59 @@
+<!-- Settings View -->
+<div class="row pt-4 animate-fade-in" ng-controller="settingsController">
+    <div class="col-12 mb-4">
+        <h2 class="section-title mb-1"><i class="fa-solid fa-gear me-2" style="color: var(--neon-purple);"></i>Application Settings</h2>
+        <p class="text-muted">Configure your global dashboard preferences.</p>
+    </div>
+
+    <div class="col-md-8 mx-auto">
+        <div class="glass-card mb-4">
+            <h5 class="fw-semibold mb-4 border-bottom pb-2" style="border-color: rgba(255,255,255,0.05) !important;">
+                <i class="fa-solid fa-sliders me-2 text-primary"></i> Preferences
+            </h5>
+            
+            <div class="d-flex justify-content-between align-items-center mb-4">
+                <div>
+                    <h6 class="mb-1">Email Notifications</h6>
+                    <p class="small text-muted mb-0">Receive weekly study goal reminders.</p>
+                </div>
+                <div class="form-check form-switch fs-5">
+                    <input class="form-check-input" type="checkbox" role="switch" ng-model="user.preferences.emailNotifications" ng-change="updateSettings()">
+                </div>
+            </div>
+
+            <div class="d-flex justify-content-between align-items-center mb-4">
+                <div>
+                    <h6 class="mb-1">Dark Mode / Focus Mode</h6>
+                    <p class="small text-muted mb-0">Force low-light emission strictly across the app.</p>
+                </div>
+                <div class="form-check form-switch fs-5">
+                    <input class="form-check-input" type="checkbox" role="switch" ng-model="user.preferences.darkMode" ng-change="updateSettings()">
+                </div>
+            </div>
+            
+            <div class="d-flex justify-content-between align-items-center">
+                <div>
+                    <h6 class="mb-1">Animated Backgrounds</h6>
+                    <p class="small text-muted mb-0">Enable floating gradient blobs.</p>
+                </div>
+                <div class="form-check form-switch fs-5">
+                    <input class="form-check-input" type="checkbox" role="switch" ng-model="user.preferences.animations" ng-change="updateSettings()">
+                </div>
+            </div>
+        </div>
+
+        <!-- Danger Zone -->
+        <div class="glass-card border border-danger border-opacity-25" style="background: rgba(220,53,69,0.02) !important;">
+            <h5 class="fw-semibold text-danger mb-4 border-bottom pb-2 border-danger border-opacity-25">
+                <i class="fa-solid fa-triangle-exclamation me-2"></i> Danger Zone
+            </h5>
+            <div class="d-flex justify-content-between align-items-center">
+                <div>
+                    <h6 class="mb-1">Delete Account</h6>
+                    <p class="small text-muted mb-0">Permanently erase your identity, tracks, and learning progression.</p>
+                </div>
+                <button class="btn btn-outline-danger btn-sm px-4 fw-bold" ng-click="triggerAccountDeletion()">Delete My Account</button>
+            </div>
+        </div>
+    </div>
+</div>

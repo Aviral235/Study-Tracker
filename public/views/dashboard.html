@@ -1,0 +1,220 @@
+<!-- ════════════════════════════════════════════════════════════
+     DASHBOARD — GLOBAL HUB WITH TRACK SWITCHER
+     ════════════════════════════════════════════════════════════ -->
+
+<div class="row g-4 pt-3">
+    <!-- Header + Track Switcher -->
+    <div class="col-12 mb-2 animate-fade-in">
+        <div class="d-flex justify-content-between align-items-start flex-wrap">
+            <div>
+                <h2 class="section-title mb-1"><i class="fa-solid fa-chart-line me-2" style="background: var(--primary-gradient); -webkit-background-clip: text; background-clip: text; -webkit-text-fill-color: transparent;"></i>Overview Analytics</h2>
+                <p class="text-muted mb-0">Welcome back! Here's your learning velocity at a glance.</p>
+            </div>
+            <button class="btn btn-primary btn-sm px-3 py-2 mt-2" ng-click="showNewCourseModal()" ng-if="activeTrack">
+                <i class="fa-solid fa-plus me-1"></i> New Course
+            </button>
+        </div>
+    </div>
+
+    <!-- ═══ Track Switcher Tabs ═══ -->
+    <div class="col-12 animate-fade-in stagger-1">
+        <div class="track-switcher d-flex gap-2 flex-wrap align-items-center">
+            <button class="track-tab d-flex align-items-center" ng-repeat="track in tracks"
+                    ng-class="{'active': activeTrack._id === track._id}"
+                    ng-click="switchTrack(track)"
+                    ng-style="{'--track-color': track.color}">
+                <i class="fa-solid {{track.icon}} me-2"></i>
+                <span class="me-2">{{track.title}}</span>
+                <span ng-if="activeTrack._id === track._id" class="d-flex gap-2 align-items-center ms-1">
+                    <i class="fa-solid fa-pen hover-opacity" style="font-size: 0.75rem; opacity: 0.5;" ng-click="openEditTrackModal(track); $event.stopPropagation();"></i>
+                    <i class="fa-solid fa-trash-can text-danger hover-opacity" style="font-size: 0.75rem; opacity: 0.5;" ng-click="deleteTrack(track._id); $event.stopPropagation();"></i>
+                </span>
+            </button>
+            <button class="btn btn-sm ms-2" style="border-radius: 20px; border: 1px dashed var(--neon-purple); color: var(--neon-purple); background: transparent;" ng-click="openNewTrackModal()">
+                <i class="fa-solid fa-plus me-1"></i> New Track
+            </button>
+        </div>
+    </div>
+
+    <!-- ═══ Stats Row ═══ -->
+    <div class="col-md-3 animate-fade-in stagger-2" ng-if="stats">
+        <div class="glass-card text-center glass-card-hover">
+            <div class="text-muted small text-uppercase mb-2" style="letter-spacing: 1.5px; font-weight: 600;">Courses</div>
+            <div class="stat-value">{{stats.coursesCount}}</div>
+            <div class="mt-2"><i class="fa-solid fa-book-open text-muted animate-float"></i></div>
+        </div>
+    </div>
+    <div class="col-md-3 animate-fade-in stagger-3" ng-if="stats">
+        <div class="glass-card text-center glass-card-hover">
+            <div class="text-muted small text-uppercase mb-2" style="letter-spacing: 1.5px; font-weight: 600;">Topics</div>
+            <div class="stat-value">{{stats.topicsCount}}</div>
+            <div class="mt-2"><i class="fa-solid fa-list-check text-muted animate-float" style="animation-delay: 0.5s;"></i></div>
+        </div>
+    </div>
+    <div class="col-md-6 animate-fade-in stagger-4" ng-if="stats">
+        <div class="glass-card d-flex align-items-center justify-content-between p-4 glass-card-hover">
+            <div>
+                <div class="text-muted small text-uppercase mb-1" style="letter-spacing: 1.5px; font-weight: 600;">Track Mastery</div>
+                <p class="small mb-0 text-muted">{{activeTrack.title}}</p>
+            </div>
+            <div class="progress-radial" 
+                 ng-style="{'--progress': (stats.totalProgress * 3.6) + 'deg'}"
+                 style="width: 130px; height: 130px;">
+                <div class="progress-value" style="font-size: 1.8rem;">{{stats.totalProgress}}%</div>
+            </div>
+        </div>
+    </div>
+
+    <!-- ═══ Charts Row ═══ -->
+    <div class="col-md-6 mb-4 animate-fade-in stagger-5" ng-if="stats">
+        <div class="glass-card glass-card-hover">
+            <h5 class="mb-4 text-center fw-semibold"><i class="fa-solid fa-chart-pie me-2" style="color: var(--neon-cyan);"></i>Topic Distribution</h5>
+            <canvas id="pie" class="chart chart-doughnut"
+              chart-data="pieData" chart-labels="pieLabels" chart-colors="pieColors" chart-options="pieOptions">
+            </canvas>
+        </div>
+    </div>
+
+    <div class="col-md-6 mb-4 animate-fade-in stagger-6" ng-if="stats">
+        <div class="glass-card glass-card-hover">
+            <h5 class="mb-4 text-center fw-semibold"><i class="fa-solid fa-chart-bar me-2" style="color: var(--neon-purple);"></i>Course Progress Velocity</h5>
+            <canvas id="bar" class="chart chart-bar"
+              chart-data="barData" chart-labels="barLabels" chart-colors="barColors" chart-options="barOptions">
+            </canvas>
+        </div>
+    </div>
+
+    <!-- ═══ Course Cards Grid ═══ -->
+    <div class="col-12 animate-fade-in" ng-if="courses.length > 0">
+        <h4 class="fw-semibold mb-3"><i class="fa-solid fa-book-bookmark me-2" style="color: var(--neon-pink);"></i>Course Vaults</h4>
+        <div class="row g-4">
+            <div class="col-md-4 col-lg-3" ng-repeat="course in courses">
+                <div class="glass-card glass-card-hover course-card" ng-click="openVault(course._id)" style="cursor: pointer;">
+                    <!-- Cover gradient strip -->
+                    <div class="course-card-cover" 
+                         ng-style="{'background': course.vaultSettings.coverImage || 'var(--primary-gradient)'}"
+                         style="border-radius: 14px 14px 0 0; height: 6px; position: absolute; top: 0; left: 0; right: 0;"></div>
+                    <div class="pt-2">
+                        <div class="d-flex align-items-center mb-2">
+                            <div class="course-accent-dot me-2" 
+                                 ng-style="{
+                                    'background': course.vaultSettings.accentColor || '#6c5ce7',
+                                    'box-shadow': '0 0 10px ' + (course.vaultSettings.accentColor || '#6c5ce7')
+                                 }"
+                                 style="width: 10px; height: 10px; border-radius: 50%;"></div>
+                            <h6 class="fw-bold mb-0 text-truncate" style="color: var(--text-primary);">{{course.title}}</h6>
+                        </div>
+                        <p class="text-muted small mb-3 text-truncate">{{course.description || 'No description'}}</p>
+                        <div class="progress mb-2" style="height: 5px; background: rgba(255,255,255,0.06);">
+                            <div class="progress-bar bg-primary" ng-style="{'width': course.progress + '%'}"></div>
+                        </div>
+                        <div class="d-flex justify-content-between">
+                            <span class="text-muted" style="font-size: 0.7rem;">{{course.progress}}% mastered</span>
+                            <i class="fa-solid fa-arrow-right text-muted" style="font-size: 0.7rem;"></i>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- ═══ Jump Back In ═══ -->
+    <div class="col-12 animate-fade-in" ng-if="stats.recentTopics.length > 0">
+        <div class="glass-card mt-2">
+            <h5 class="mb-4 fw-semibold"><i class="fa-solid fa-bolt me-2" style="color: var(--neon-pink);"></i> Jump Back In</h5>
+            <div class="row g-3">
+                <div class="col-md-3" ng-repeat="topic in stats.recentTopics">
+                    <div class="p-3 rounded-3 topic-card" style="border-left: 3px solid var(--primary-color);">
+                        <div class="text-muted text-truncate small mb-1" style="font-size: 0.7rem; text-transform: uppercase; letter-spacing: 0.5px;">{{topic.course.title}}</div>
+                        <h6 class="fw-bold text-truncate mb-2" style="color: var(--text-primary);">{{topic.title}}</h6>
+                        <div class="d-flex justify-content-between align-items-end mt-2">
+                            <span class="badge" ng-class="{'bg-warning text-dark': topic.status === 'To-Do', 'bg-info text-dark': topic.status === 'In Progress', 'bg-success': topic.status === 'Mastered'}" style="font-size: 0.65rem;">{{topic.status}}</span>
+                            <span class="small text-muted" style="font-size: 0.7rem;">{{getSinceHours(topic.lastAccessed)}}</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Empty state - zero tracks -->
+    <div class="col-12 text-center py-5 mt-5 animate-fade-in" ng-if="!loading && tracks.length === 0">
+        <div class="glass-card d-inline-block p-5" style="max-width: 600px; border: 1px dashed rgba(255,255,255,0.1);">
+            <i class="fa-solid fa-rocket fs-1 mb-4 d-block" style="background: var(--primary-gradient); -webkit-background-clip: text; background-clip: text; -webkit-text-fill-color: transparent;"></i>
+            <h3 class="fw-bold mb-3" style="color: var(--text-primary);">Welcome to Academy Hub</h3>
+            <p class="text-muted mb-4 px-3">Your personalized academic dashboard is ready. Start by creating your first <b>Learning Track</b> to organize your subjects and monitor your progress velocity.</p>
+            <button class="btn btn-primary px-4 py-2 fw-semibold" ng-click="openNewTrackModal()">
+                <i class="fa-solid fa-plus me-2"></i> Create Your First Track
+            </button>
+        </div>
+    </div>
+
+    <!-- Empty state - zero courses in active track -->
+    <div class="col-12 text-center py-5 animate-fade-in" ng-if="!loading && tracks.length > 0 && courses.length === 0">
+        <i class="fa-solid fa-ghost fs-1 mb-3 d-block" style="color: var(--text-muted); opacity: 0.4;"></i>
+        <p class="text-muted">No courses in "<b>{{activeTrack.title}}</b>" yet. Create one to get started!</p>
+        <button class="btn btn-outline-primary btn-sm px-3" ng-click="showNewCourseModal()">
+            <i class="fa-solid fa-plus me-2"></i> Add First Course
+        </button>
+    </div>
+</div>
+
+<!-- ═══ New Course Modal ═══ -->
+<div class="modal fade" id="newCourseModal" tabindex="-1">
+    <div class="modal-dialog">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title" style="color: var(--text-primary);"><i class="fa-solid fa-plus me-2"></i>New Course</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+            </div>
+            <form ng-submit="createCourse()">
+                <div class="modal-body">
+                    <div class="mb-3">
+                        <label class="form-label" style="color: var(--text-primary);">Course Title</label>
+                        <input type="text" class="form-control" ng-model="newCourse.title" placeholder="e.g. Data Structures & Algorithms" required>
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label" style="color: var(--text-primary);">Description</label>
+                        <textarea class="form-control" ng-model="newCourse.description" rows="2" placeholder="Brief description..."></textarea>
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancel</button>
+                    <button type="submit" class="btn btn-primary">Create Course</button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
+<!-- --- Track Modal --- -->
+<div class="modal fade" id="trackModal" tabindex="-1">
+    <div class="modal-dialog modal-sm">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title" style="color: var(--text-primary);"><i class="fa-solid fa-layer-group me-2"></i>{{trackModalTitle}}</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+            </div>
+            <form ng-submit="saveTrack()">
+                <div class="modal-body">
+                    <div class="mb-3">
+                        <label class="form-label">Track Name</label>
+                        <input type="text" class="form-control" ng-model="trackFormData.title" required autofocus>
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label">Icon Class</label>
+                        <input type="text" class="form-control" ng-model="trackFormData.icon" placeholder="fa-layer-group">
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label">Accent Color</label>
+                        <input type="color" class="form-control form-control-color" ng-model="trackFormData.color">
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary btn-sm" data-bs-dismiss="modal">Cancel</button>
+                    <button type="submit" class="btn btn-primary btn-sm">Save Track</button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>

@@ -1,0 +1,81 @@
+<!-- Profile View -->
+<div ng-controller="profileController">
+    <div class="row pt-4 animate-fade-in">
+        <div class="col-12 mb-4">
+            <h2 class="section-title mb-1"><i class="fa-solid fa-user me-2" style="color: var(--neon-cyan);"></i>User Profile</h2>
+            <p class="text-muted">Manage your identity and academic goals.</p>
+        </div>
+
+        <div class="col-md-4 mb-4">
+            <div class="glass-card text-center relative overflow-hidden" style="min-height: 300px;">
+                <div style="background: var(--primary-gradient); height: 80px; position: absolute; top:0; left:0; width:100%;"></div>
+                <img src="https://ui-avatars.com/api/?name={{user.name}}&background=6c5ce7&color=fff&size=120" alt="Avatar" class="rounded-circle mt-5 mb-3 position-relative" style="border: 4px solid #10101b; box-shadow: 0 0 20px rgba(108,92,231,0.4); z-index: 2;">
+                <h4 class="fw-bold mb-0" style="color: var(--text-primary);">{{user.name}}</h4>
+                <p class="text-muted small mb-3">{{user.targetGoal || 'No Target Goal Set'}}</p>
+                <div class="d-flex justify-content-center gap-2 mb-3">
+                    <a ng-if="user.githubUrl" href="{{user.githubUrl}}" target="_blank" class="btn btn-outline-secondary btn-sm rounded-pill"><i class="fa-brands fa-github me-1"></i> GitHub</a>
+                    <button class="btn btn-primary btn-sm rounded-pill px-3" data-bs-toggle="modal" data-bs-target="#editProfileModal"><i class="fa-solid fa-pen me-1"></i> Edit</button>
+                </div>
+                <hr style="border-color: rgba(255,255,255,0.05);">
+                <div class="text-start px-3 py-2">
+                    <div class="small fw-semibold text-muted mb-1 text-uppercase" style="letter-spacing: 1px;">Member Since</div>
+                    <div style="color: var(--text-primary);">{{user.createdAt | date:'mediumDate'}}</div>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-md-8 mb-4">
+            <div class="glass-card h-100">
+                <h5 class="fw-semibold mb-3 border-bottom pb-2" style="border-color: rgba(255,255,255,0.05) !important;">About Me</h5>
+                <div class="mb-4">
+                    <h6 class="text-muted small fw-bold text-uppercase mb-1"><i class="fa-solid fa-building-columns me-2"></i>University / College</h6>
+                    <p class="mb-0 fs-5" style="color: var(--text-primary);">{{user.university || 'Not specified'}}</p>
+                </div>
+                <div class="mb-4">
+                    <h6 class="text-muted small fw-bold text-uppercase mb-1"><i class="fa-solid fa-quote-left me-2"></i>Bio</h6>
+                    <p style="color: var(--text-primary); line-height: 1.7;">{{user.bio || 'Tell us a bit about yourself!'}}</p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Edit Profile Modal -->
+    <div class="modal fade" id="editProfileModal" tabindex="-1" style="z-index: 1100;">
+        <div class="modal-dialog">
+            <div class="modal-content" style="background: var(--glass-bg); backdrop-filter: var(--blur-md); border: 1px solid var(--glass-border); border-radius: 20px; box-shadow: var(--shadow-card);">
+                <div class="modal-header border-bottom-0">
+                    <h5 class="modal-title"><i class="fa-solid fa-user-pen me-2"></i>Edit Profile</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                </div>
+                <form ng-submit="saveProfile()">
+                    <div class="modal-body pt-0">
+                        <div class="mb-3">
+                            <label class="form-label small">Full Name</label>
+                            <input type="text" class="form-control" style="background: var(--glass-bg-light); color: var(--text-primary); border-color: var(--glass-border);" ng-model="profileForm.name" required>
+                        </div>
+                        <div class="mb-3">
+                            <label class="form-label small">Target Goal (e.g., GATE 2026)</label>
+                            <input type="text" class="form-control" style="background: var(--glass-bg-light); color: var(--text-primary); border-color: var(--glass-border);" ng-model="profileForm.targetGoal">
+                        </div>
+                        <div class="mb-3">
+                            <label class="form-label small">University</label>
+                            <input type="text" class="form-control" style="background: var(--glass-bg-light); color: var(--text-primary); border-color: var(--glass-border);" ng-model="profileForm.university">
+                        </div>
+                        <div class="mb-3">
+                            <label class="form-label small">GitHub URL</label>
+                            <input type="url" class="form-control" style="background: var(--glass-bg-light); color: var(--text-primary); border-color: var(--glass-border);" ng-model="profileForm.githubUrl" placeholder="https://github.com/...">
+                        </div>
+                        <div class="mb-3">
+                            <label class="form-label small">Bio</label>
+                            <textarea class="form-control" style="background: var(--glass-bg-light); color: var(--text-primary); border-color: var(--glass-border);" rows="3" ng-model="profileForm.bio"></textarea>
+                        </div>
+                    </div>
+                    <div class="modal-footer border-top-0">
+                        <button type="button" class="btn btn-secondary btn-sm" data-bs-dismiss="modal">Cancel</button>
+                        <button type="submit" class="btn btn-primary btn-sm px-4">Save Changes</button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>

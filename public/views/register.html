@@ -1,0 +1,66 @@
+<!-- ═══ Register ═══ -->
+<div class="row justify-content-center animate-fade-in">
+    <div class="col-md-5 col-lg-4">
+        <div class="glass-card" style="border: 1px solid rgba(108,92,231,0.15);">
+            <!-- Logo -->
+            <div class="text-center mb-4">
+                <div class="animate-float d-inline-block mb-3">
+                    <i class="fa-solid fa-layer-group" style="font-size: 2.8rem; background: var(--primary-gradient); -webkit-background-clip: text; background-clip: text; -webkit-text-fill-color: transparent;"></i>
+                </div>
+                <h3 class="fw-bold text-white mb-1">Create Account</h3>
+                <p class="text-muted small">Start tracking your learning journey</p>
+            </div>
+
+            <!-- Error Alert -->
+            <div class="alert alert-danger py-2 rounded-3" ng-if="error" style="background: rgba(244,63,94,0.15); border: 1px solid rgba(244,63,94,0.3); color: #fda4af; font-size: 0.85rem;">
+                <i class="fa-solid fa-circle-exclamation me-1"></i> {{error}}
+            </div>
+
+            <!-- Success Alert -->
+            <div class="alert py-2 rounded-3" ng-if="success" style="background: rgba(16,185,129,0.15); border: 1px solid rgba(16,185,129,0.3); color: #6ee7b7; font-size: 0.85rem;">
+                <i class="fa-solid fa-check-circle me-1"></i> {{success}}
+            </div>
+
+            <form ng-submit="register()">
+                <div class="mb-3">
+                    <label class="form-label text-muted small fw-semibold">Full Name</label>
+                    <div class="position-relative">
+                        <i class="fa-solid fa-user position-absolute" style="left: 14px; top: 50%; transform: translateY(-50%); color: #64748b; font-size: 0.85rem;"></i>
+                        <input type="text" class="form-control" ng-model="user.name" required placeholder="Your Name" style="padding-left: 40px;">
+                    </div>
+                </div>
+                <div class="mb-3">
+                    <label class="form-label text-muted small fw-semibold">Email Address</label>
+                    <div class="position-relative">
+                        <i class="fa-solid fa-envelope position-absolute" style="left: 14px; top: 50%; transform: translateY(-50%); color: #64748b; font-size: 0.85rem;"></i>
+                        <input type="email" class="form-control" ng-model="user.email" required placeholder="you@example.com" style="padding-left: 40px;">
+                    </div>
+                </div>
+                <div class="mb-4">
+                    <label class="form-label text-muted small fw-semibold">Password</label>
+                    <div class="position-relative">
+                        <i class="fa-solid fa-lock position-absolute" style="left: 14px; top: 50%; transform: translateY(-50%); color: #64748b; font-size: 0.85rem;"></i>
+                        <input type="password" class="form-control" ng-model="user.password" required placeholder="Minimum 6 characters" style="padding-left: 40px;" minlength="6">
+                    </div>
+                </div>
+                <button type="submit" class="btn btn-primary w-100 py-2 mb-3" ng-disabled="loading">
+                    <span ng-if="!loading"><i class="fa-solid fa-rocket me-2"></i>Create Account</span>
+                    <span ng-if="loading"><i class="fa-solid fa-circle-notch fa-spin me-2"></i>Setting up your hub...</span>
+                </button>
+
+                <!-- Unified Google Auth -->
+                <div class="text-center my-3 position-relative">
+                    <hr class="opacity-10">
+                    <span class="position-absolute top-50 start-50 translate-middle px-3 small text-muted" style="background: #1a1a2e; z-index: 1; padding: 0 15px;">OR</span>
+                </div>
+
+                <div id="googleBtn" class="w-100 mb-4 d-flex justify-content-center"></div>
+            </form>
+
+            <div class="text-center">
+                <span class="text-muted small">Already have an account?</span>
+                <a href="#!/login" class="small fw-semibold text-decoration-none" style="color: var(--neon-cyan);"> Sign in</a>
+            </div>
+        </div>
+    </div>
+</div>

@@ -1,0 +1,145 @@
+<div class="animate-fade-in">
+    <div class="row pt-4 mb-4 align-items-center">
+        <div class="col-md-7">
+            <h2 class="section-title mb-1"><i class="fa-solid fa-book me-2 text-primary"></i>Resource Library</h2>
+            <p class="text-muted">A centralized vault of all PDFs, links, and notes across your tracks.</p>
+        </div>
+        <div class="col-md-5">
+            <div class="glass-panel d-flex align-items-center px-3 py-2 rounded-pill" style="border: 1px solid var(--glass-border);">
+                <i class="fa-solid fa-magnifying-glass text-muted me-2"></i>
+                <input type="text" class="form-control bg-transparent border-0 shadow-none small" 
+                       style="color: var(--text-primary);"
+                       placeholder="Search resources, topics, or courses..." ng-model="searchQuery">
+            </div>
+        </div>
+    </div>
+
+    <!-- Filter Pills -->
+    <div class="d-flex gap-2 mb-4 flex-wrap">
+        <button class="btn btn-sm rounded-pill px-4" 
+                ng-class="{'btn-primary': activeFilter === 'All', 'btn-outline-secondary': activeFilter !== 'All'}"
+                ng-click="setFilter('All')">All Resources</button>
+        <button class="btn btn-sm rounded-pill px-4" 
+                ng-class="{'btn-primary': activeFilter === 'PDFs', 'btn-outline-secondary': activeFilter !== 'PDFs'}"
+                ng-click="setFilter('PDFs')"><i class="fa-solid fa-file-pdf me-1 text-danger"></i> PDFs</button>
+        <button class="btn btn-sm rounded-pill px-4" 
+                ng-class="{'btn-primary': activeFilter === 'Links', 'btn-outline-secondary': activeFilter !== 'Links'}"
+                ng-click="setFilter('Links')"><i class="fa-solid fa-link me-1 text-info"></i> Links</button>
+        <button class="btn btn-sm rounded-pill px-4" 
+                ng-class="{'btn-primary': activeFilter === 'Notes', 'btn-outline-secondary': activeFilter !== 'Notes'}"
+                ng-click="setFilter('Notes')"><i class="fa-solid fa-note-sticky me-1 text-warning"></i> Notes</button>
+    </div>
+
+    <div ng-if="loading" class="text-center py-5">
+        <div class="spinner-border text-primary" role="status"></div>
+        <p class="text-muted mt-2">Searching your resource vault...</p>
+    </div>
+
+    <div ng-if="error" class="alert alert-danger mx-3">
+        <i class="fa-solid fa-triangle-exclamation me-2"></i> {{error}}
+    </div>
+
+    <!-- Assets Grid -->
+    <div class="row g-4" ng-if="!loading && !error">
+        <div class="col-md-4 col-lg-3 animate-fade-in" ng-repeat="asset in assets | filter:searchQuery | filter:filteredAssets">
+            <div class="glass-card h-100 p-0 overflow-hidden border-hover-glow-blue" style="transition: var(--transition-bounce);">
+                <div class="p-3">
+                    <div class="d-flex justify-content-between align-items-start mb-3">
+                        <div class="rounded-3 p-2" style="background: rgba(255,255,255,0.03); border: 1px solid var(--glass-border);">
+                            <i class="fa-solid {{getIcon(asset.type)}} fs-5" ng-class="getTypeClass(asset.type)"></i>
+                        </div>
+                        <span class="badge small" 
+                              ng-style="{
+                                'background': asset.courseColor + '22',
+                                'color': asset.courseColor,
+                                'border': '1px solid ' + asset.courseColor + '44'
+                              }">{{asset.course}}</span>
+                    </div>
+                    <h6 class="fw-bold mb-1 text-truncate" title="{{asset.title}}">{{asset.title}}</h6>
+                    <p class="text-muted" style="font-size: 0.7rem;"><i class="fa-solid fa-folder-open me-1 opacity-50"></i> {{asset.topic}}</p>
+                </div>
+                
+                <div class="p-2 border-top" style="border-color: var(--glass-border) !important; background: rgba(128,128,128,0.05);">
+                    <div class="d-flex justify-content-between align-items-center">
+                        <span class="text-muted small ps-2" style="font-size: 0.6rem;">{{asset.createdAt | date:'MMM d, yyyy'}}</span>
+                        <button ng-click="previewAsset(asset); $event.stopPropagation();" class="btn btn-sm btn-glass text-primary px-3" style="font-size: 0.7rem;">
+                            View <i class="fa-solid fa-eye ms-1 small"></i>
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Empty State -->
+        <div class="col-12 text-center py-5" ng-if="(assets | filter:searchQuery | filter:filteredAssets).length === 0">
+            <i class="fa-solid fa-box-open fs-1 text-muted mb-3 opacity-25"></i>
+            <h5 class="text-muted">No resources found in your vault.</h5>
+            <p class="small text-muted">Resources you upload to your topics will appear here for easy access.</p>
+        </div>
+    </div>
+</div>
+
+<!-- ═══ Preview Modal (Mirrored from Syllabus for consistency) ═══ -->
+<div class="modal fade" id="vaultPreviewModal" tabindex="-1">
+    <div class="modal-dialog modal-fullscreen">
+        <div class="modal-content border-0" style="background-color: #1f1f1f;">
+            <div class="modal-header border-0 d-flex justify-content-between align-items-center py-2 px-4" style="background-color: #0f0f0f;">
+                <div class="d-flex align-items-center">
+                    <button type="button" class="btn btn-link text-white text-decoration-none p-0 me-3 fs-5 shadow-none" data-bs-dismiss="modal"><i class="fa-solid fa-arrow-left"></i></button>
+                    <h5 class="modal-title text-white fw-semibold mb-0 text-truncate" style="max-width: 400px;">{{previewAssetData.title}}</h5>
+                </div>
+                <div>
+                    <a ng-if="resolvedUrl" href="{{resolvedUrl}}" target="_blank" download class="btn btn-outline-light border-0 me-2 rounded-circle" style="width: 40px; height: 40px; line-height: 26px;" title="Download"><i class="fa-solid fa-download"></i></a>
+                    <a ng-if="resolvedUrl" href="{{resolvedUrl}}" target="_blank" class="btn btn-outline-light border-0 me-2 rounded-circle" style="width: 40px; height: 40px; line-height: 26px;" title="Open Link"><i class="fa-solid fa-external-link-alt"></i></a>
+                </div>
+            </div>
+            <div class="modal-body p-0 m-0" style="background: #323639; overflow: hidden;">
+                <!-- PDF View -->
+                <object ng-if="previewType === 'pdf'" data="{{previewUrl}}" type="application/pdf" width="100%" height="100%">
+                    <div class="h-100 d-flex align-items-center justify-content-center text-white flex-column p-4 text-center">
+                        <i class="fa-solid fa-file-pdf fs-1 mb-3 text-danger"></i>
+                        <p class="mb-0">It appears your browser does not support inline PDFs. <a href="{{resolvedUrl}}" target="_blank" class="text-primary text-decoration-underline">Click here to download the PDF</a>.</p>
+                    </div>
+                </object>
+                
+                <!-- Native Video View -->
+                <div ng-if="previewType === 'video-native'" class="h-100 d-flex align-items-center justify-content-center bg-black">
+                    <video controls autoplay class="w-100 h-100" style="max-height: 100vh;">
+                        <source ng-src="{{previewUrl}}" type="video/mp4">
+                        Your browser does not support the video tag.
+                    </video>
+                </div>
+
+                <!-- Embed Video View (YT/Vimeo) -->
+                <iframe ng-if="previewType === 'video-embed'" ng-src="{{previewUrl}}" frameborder="0" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" allowfullscreen style="width: 100%; height: 100%; border: none;"></iframe>
+
+                <!-- Google Viewer (PPT/Excel) -->
+                <iframe ng-if="previewType === 'google-viewer'" ng-src="{{previewUrl}}" style="width: 100%; height: 100%; border: none;"></iframe>
+
+                <!-- Fallback/Error State -->
+                <div ng-if="previewType === 'error'" class="h-100 d-flex align-items-center justify-content-center text-white flex-column">
+                    <i class="fa-solid fa-circle-exclamation fs-1 mb-3 text-warning"></i>
+                    <h5>Unable to preview this file type</h5>
+                    <p class="text-muted">Try downloading the file or opening the link directly.</p>
+                </div>
+                <iframe ng-if="previewType === 'native'" ng-src="{{previewUrl}}" style="width: 100%; height: 100%; border: none;"></iframe>
+            </div>
+        </div>
+    </div>
+</div>
+
+<style>
+.border-hover-glow-blue:hover {
+    border-color: rgba(99, 102, 241, 0.4) !important;
+    box-shadow: 0 0 20px rgba(99, 102, 241, 0.1);
+    transform: translateY(-5px);
+}
+.btn-glass {
+    background: rgba(255, 255, 255, 0.03);
+    border: 1px solid var(--glass-border);
+}
+.btn-glass:hover {
+    background: rgba(99, 102, 241, 0.1);
+    border-color: rgba(99, 102, 241, 0.3);
+}
+</style>

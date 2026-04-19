@@ -1,0 +1,409 @@
+<!-- ════════════════════════════════════════════════════════════
+     THE COURSE VAULT — Notion-Style Workspace
+     ════════════════════════════════════════════════════════════ -->
+
+<!-- Back link -->
+<div class="mb-3 animate-fade-in">
+    <a href="#!/dashboard" class="text-decoration-none text-muted small"><i class="fa-solid fa-arrow-left me-1"></i> Back to Dashboard</a>
+</div>
+
+<!-- Loading State -->
+<div ng-if="loading" class="text-center py-5">
+    <div class="skeleton mx-auto mb-3" style="width: 80%; height: 160px;"></div>
+    <div class="skeleton mx-auto mb-2" style="width: 40%; height: 30px;"></div>
+    <div class="skeleton mx-auto" style="width: 30%; height: 16px;"></div>
+</div>
+
+<!-- ═══════════════════════════════════════
+     VAULT HEADER — Cover + Title + Progress
+     ═══════════════════════════════════════ -->
+<div ng-if="!loading && course" class="vault-header animate-fade-in" style="position: relative; border-radius: 20px; overflow: hidden; margin-bottom: 1.5rem;">
+    <!-- Cover Image / Gradient -->
+    <div class="vault-cover" ng-style="{'background': (course.vaultSettings.coverImage || 'var(--primary-gradient)'), 'height': '180px'}" style="position: relative;">
+        <div style="position: absolute; inset: 0; background: linear-gradient(transparent 30%, rgba(10,10,30,0.85) 100%);"></div>
+
+        <!-- Vault Settings have been removed per mission update -->
+    </div>
+
+    <!-- Overlaid Title + Progress -->
+    <div style="position: absolute; bottom: 0; left: 0; right: 0; padding: 1.5rem 2rem; z-index: 2;">
+        <div class="d-flex align-items-end justify-content-between">
+            <div>
+                <h2 class="fw-bold text-white mb-1" style="text-shadow: 0 2px 20px rgba(0,0,0,0.5);">{{course.title}}</h2>
+                <p class="text-muted mb-0 small">{{course.description}}</p>
+            </div>
+            <div class="progress-radial" 
+                 ng-style="{'--progress': (course.progress * 3.6) + 'deg'}"
+                 style="width: 90px; height: 90px; flex-shrink: 0;">
+                <div class="progress-value" style="font-size: 1.2rem;">{{course.progress}}%</div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- ═══════════════════════════════════════
+     TWO-PANEL LAYOUT: Syllabus + Workshop
+     ═══════════════════════════════════════ -->
+<div ng-if="!loading && course" 
+     ng-class="{'container-fluid px-5': course.vaultSettings.layout === 'wide', 'container': course.vaultSettings.layout === 'compact'}" 
+     ng-style="{'--vault-accent': course.vaultSettings.accentColor || '#6c5ce7'}">
+    <div class="row g-4 w-100 mx-0">
+
+    <!-- ─── LEFT PANEL: The Syllabus ─── -->
+    <div class="col-lg-5">
+        <div class="glass-card animate-fade-in" style="min-height: 500px;">
+            <div class="d-flex justify-content-between align-items-center mb-3">
+                <h5 class="fw-semibold mb-0"><i class="fa-solid fa-folder-tree me-2" ng-style="{'color': (course.vaultSettings.accentColor || '#6c5ce7')}"></i>Syllabus</h5>
+                <span class="badge" style="background: rgba(255,255,255,0.06); color: var(--text-muted); font-size: 0.7rem;">{{flatTopics.length}} items</span>
+            </div>
+
+            <!-- Recursive Nested Accordion -->
+            <div class="syllabus-tree">
+                <div ng-repeat="topic in topicTree" ng-include="'topicNode'" class="tree-root-node"></div>
+            </div>
+
+            <!-- Add Root Topic Form -->
+            <form class="mt-4 p-3 rounded-3" style="background: var(--glass-bg-light); border: 1px dashed var(--glass-border);" ng-submit="addRootTopic()">
+                <div class="d-flex gap-2">
+                    <input type="text" class="form-control form-control-sm" placeholder="New topic..." ng-model="forms.newTopicTitle" required>
+                    <button type="submit" class="btn btn-primary btn-sm px-3 flex-shrink-0"><i class="fa-solid fa-plus"></i></button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- ─── RIGHT PANEL: The Workshop ─── -->
+    <div class="col-lg-7">
+        <!-- Kanban Board (Course-Scoped) -->
+        <div class="glass-card mb-4 animate-fade-in stagger-2">
+            <h5 class="fw-semibold mb-3"><i class="fa-solid fa-clipboard-list me-2" style="color: var(--neon-pink);"></i>Kanban Board</h5>
+            <div class="row g-3">
+                <!-- To-Do Column -->
+                <div class="col-md-4">
+                    <div class="kanban-col h-100" droppable-col drop-status="To-Do" on-drop="handleKanbanDrop(topicId, status)" style="min-height: 150px; border-radius: 10px; transition: background-color 0.2s;">
+                        <div class="kanban-col-header mb-3">
+                            <span class="badge bg-warning text-dark px-3 py-2" style="font-size: 0.75rem;"><i class="fa-solid fa-circle-dot me-1"></i> To-Do</span>
+                            <span class="text-muted ms-2 small">({{getTopicsByStatus('To-Do').length}})</span>
+                        </div>
+                        <div ng-repeat="t in getTopicsByStatus('To-Do')" class="kanban-card kanban-card-hover" draggable-card>
+                            <div ng-if="t.parentTopicId && breadcrumbMap[t._id]" class="parent-label text-truncate" title="{{breadcrumbMap[t._id]}}">
+                                {{ breadcrumbMap[t._id] }}
+                            </div>
+                            <div class="child-title mt-1">{{ t.title }}</div>
+                            <div class="d-flex justify-content-between align-items-center mt-3">
+                                <div class="d-flex align-items-center gap-2">
+                                    <!-- Asset Indicator -->
+                                    <span ng-if="t.assetType" class="badge bg-dark text-muted d-flex align-items-center px-2 py-1" style="font-size: 0.65rem; border: 1px solid rgba(255,255,255,0.05);">
+                                        <i class="fa-solid {{getAssetIcon(t.assetType)}} me-1" style="font-size: 0.6rem;"></i>
+                                        {{t.assetType}}
+                                    </span>
+                                </div>
+                                <div class="dropdown">
+                                    <button class="btn btn-link text-muted p-0 shadow-none" style="font-size: 0.75rem;" data-bs-toggle="dropdown" data-bs-boundary="window"><i class="fa-solid fa-ellipsis"></i></button>
+                                    <ul class="dropdown-menu dropdown-menu-dark" style="font-size: 0.8rem;">
+                                        <li><a class="dropdown-item" href="javascript:void(0)" ng-click="openEditTopicModal(t)"><i class="fa-solid fa-pen me-1 text-info"></i> Edit</a></li>
+                                        <li><a class="dropdown-item text-danger" href="javascript:void(0)" ng-click="deleteTopic(t._id)"><i class="fa-solid fa-trash-can me-1"></i> Delete</a></li>
+                                    </ul>
+                                </div>
+                            </div>
+                        </div>
+                        <div ng-if="getTopicsByStatus('To-Do').length === 0" class="text-muted text-center small py-3" style="opacity: 0.6;">Empty</div>
+                    </div>
+                </div>
+                <!-- In Progress Column -->
+                <div class="col-md-4">
+                    <div class="kanban-col h-100" droppable-col drop-status="In Progress" on-drop="handleKanbanDrop(topicId, status)" style="min-height: 150px; border-radius: 10px; transition: background-color 0.2s;">
+                        <div class="kanban-col-header mb-3">
+                            <span class="badge bg-info text-dark px-3 py-2" style="font-size: 0.75rem;"><i class="fa-solid fa-spinner me-1"></i> In Progress</span>
+                            <span class="text-muted ms-2 small">({{getTopicsByStatus('In Progress').length}})</span>
+                        </div>
+                        <div ng-repeat="t in getTopicsByStatus('In Progress')" class="kanban-card kanban-card-hover" draggable-card>
+                            <div ng-if="t.parentTopicId && breadcrumbMap[t._id]" class="parent-label text-truncate" title="{{breadcrumbMap[t._id]}}">
+                                {{ breadcrumbMap[t._id] }}
+                            </div>
+                            <div class="child-title mt-1">{{ t.title }}</div>
+                            <div class="d-flex justify-content-between align-items-center mt-3">
+                                <div class="d-flex align-items-center gap-2">
+                                    <span ng-if="t.assetType" class="badge bg-dark text-muted d-flex align-items-center px-2 py-1" style="font-size: 0.65rem; border: 1px solid rgba(255,255,255,0.05);">
+                                        <i class="fa-solid {{getAssetIcon(t.assetType)}} me-1" style="font-size: 0.6rem;"></i>
+                                        {{t.assetType}}
+                                    </span>
+                                </div>
+                                <div class="dropdown">
+                                    <button class="btn btn-link text-muted p-0 shadow-none" style="font-size: 0.75rem;" data-bs-toggle="dropdown" data-bs-boundary="window"><i class="fa-solid fa-ellipsis"></i></button>
+                                    <ul class="dropdown-menu dropdown-menu-dark" style="font-size: 0.8rem;">
+                                        <li><a class="dropdown-item" href="javascript:void(0)" ng-click="openEditTopicModal(t)"><i class="fa-solid fa-pen me-1 text-info"></i> Edit</a></li>
+                                        <li><a class="dropdown-item text-danger" href="javascript:void(0)" ng-click="deleteTopic(t._id)"><i class="fa-solid fa-trash-can me-1"></i> Delete</a></li>
+                                    </ul>
+                                </div>
+                            </div>
+                        </div>
+                        <div ng-if="getTopicsByStatus('In Progress').length === 0" class="text-muted text-center small py-3" style="opacity: 0.6;">Empty</div>
+                    </div>
+                </div>
+                <!-- Mastered Column -->
+                <div class="col-md-4">
+                    <div class="kanban-col h-100" droppable-col drop-status="Mastered" on-drop="handleKanbanDrop(topicId, status)" style="min-height: 150px; border-radius: 10px; transition: background-color 0.2s;">
+                        <div class="kanban-col-header mb-3">
+                            <span class="badge bg-success px-3 py-2" style="font-size: 0.75rem;"><i class="fa-solid fa-trophy me-1"></i> Mastered</span>
+                            <span class="text-muted ms-2 small">({{getTopicsByStatus('Mastered').length}})</span>
+                        </div>
+                        <div ng-repeat="t in getTopicsByStatus('Mastered')" class="kanban-card kanban-card-hover" draggable-card>
+                            <div ng-if="t.parentTopicId && breadcrumbMap[t._id]" class="parent-label text-truncate" title="{{breadcrumbMap[t._id]}}">
+                                {{ breadcrumbMap[t._id] }}
+                            </div>
+                            <div class="child-title mt-1">{{ t.title }}</div>
+                            <div class="d-flex justify-content-between align-items-center mt-3">
+                                <div class="d-flex align-items-center gap-2">
+                                    <span ng-if="t.assetType" class="badge bg-dark text-muted d-flex align-items-center px-2 py-1" style="font-size: 0.65rem; border: 1px solid rgba(255,255,255,0.05);">
+                                        <i class="fa-solid {{getAssetIcon(t.assetType)}} me-1" style="font-size: 0.6rem;"></i>
+                                        {{t.assetType}}
+                                    </span>
+                                </div>
+                                <div class="dropdown">
+                                    <button class="btn btn-link text-muted p-0 shadow-none" style="font-size: 0.75rem;" data-bs-toggle="dropdown" data-bs-boundary="window"><i class="fa-solid fa-ellipsis"></i></button>
+                                    <ul class="dropdown-menu dropdown-menu-dark" style="font-size: 0.8rem;">
+                                        <li><a class="dropdown-item" href="javascript:void(0)" ng-click="openEditTopicModal(t)"><i class="fa-solid fa-pen me-1 text-info"></i> Edit</a></li>
+                                        <li><a class="dropdown-item text-danger" href="javascript:void(0)" ng-click="deleteTopic(t._id)"><i class="fa-solid fa-trash-can me-1"></i> Delete</a></li>
+                                    </ul>
+                                </div>
+                            </div>
+                        </div>
+                        <div ng-if="getTopicsByStatus('Mastered').length === 0" class="text-muted text-center small py-3" style="opacity: 0.6;">Empty</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Notebook Widget -->
+        <div class="glass-card animate-fade-in stagger-3 p-0 overflow-hidden" style="display:flex; flex-direction: column; min-height: 350px;">
+            <div class="d-flex justify-content-between align-items-center p-3 border-bottom" style="border-color: var(--glass-border) !important;">
+                <h5 class="fw-semibold mb-0"><i class="fa-solid fa-book-open me-2" style="color: var(--neon-cyan);"></i>Notebook</h5>
+                <span class="text-muted small"><i class="fa-solid fa-cloud-arrow-up me-1"></i>Auto-saved</span>
+            </div>
+            <div class="d-flex flex-grow-1" style="min-height: 250px;">
+                <!-- Sidebar -->
+                <div class="notebook-sidebar p-2" style="width: 200px; background: rgba(0,0,0,0.05); border-right: 1px solid var(--glass-border); overflow-y: auto;">
+                    <button class="btn btn-sm btn-outline-primary w-100 mb-2" ng-click="addNote()"><i class="fa-solid fa-plus me-1"></i> Add Note</button>
+                    <div class="note-list">
+                        <div class="note-item p-2 mb-1 rounded" ng-repeat="note in course.notes track by $index" 
+                             ng-class="{'bg-primary text-white': activeNoteIndex === $index, 'text-muted': activeNoteIndex !== $index}"
+                             style="cursor: pointer; font-size: 0.85rem;" ng-click="selectNote($index)">
+                            <div class="d-flex justify-content-between align-items-start">
+                                <h6 class="mb-0 fw-semibold text-white small">
+                                    {{note.title || 'Untitled Note'}}
+                                </h6>
+                                <div class="d-flex gap-2 align-items-center" ng-if="activeNoteIndex === $index">
+                                    <i class="fa-solid fa-pen-to-square small hover-opacity" style="opacity: 0.6;" ng-click="focusNoteTitle(); $event.stopPropagation();" title="Rename Note"></i>
+                                    <i class="fa-solid fa-trash-can text-danger small hover-opacity" style="opacity: 0.6;" ng-click="deleteNote($index); $event.stopPropagation();" title="Delete Note"></i>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="text-center text-muted small mt-3" ng-if="course.notes.length === 0" style="opacity:0.5;">No notes yet</div>
+                    </div>
+                </div>
+                <!-- Editor -->
+                <div class="notebook-editor flex-grow-1 d-flex flex-column" ng-if="activeNoteIndex !== -1">
+                    <div class="d-flex align-items-center border-bottom" style="border-color: var(--glass-border) !important;">
+                        <i class="fa-solid fa-pen px-3 text-muted small" style="opacity: 0.5;"></i>
+                        <input type="text" id="noteTitleInput" class="form-control border-0 bg-transparent fw-bold py-3 ps-0 fs-5 shadow-none" 
+                               style="color: var(--text-primary);"
+                               ng-model="course.notes[activeNoteIndex].title" ng-change="triggerNoteSave()" placeholder="Note Title...">
+                    </div>
+                    <textarea class="scratchpad-textarea flex-grow-1 border-0" style="resize:none;" ng-model="course.notes[activeNoteIndex].content" ng-change="triggerNoteSave()" placeholder="Start typing in Markdown..."></textarea>
+                </div>
+                <div class="d-flex flex-grow-1 align-items-center justify-content-center text-muted flex-column" ng-if="activeNoteIndex === -1" style="opacity: 0.5;">
+                    <i class="fa-solid fa-book-open fs-2 mb-2"></i>
+                    <p class="small mb-0">Select or create a note</p>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+</div>
+
+<!-- ═══════════════════════════════════════
+     RECURSIVE TOPIC NODE TEMPLATE
+     ═══════════════════════════════════════ -->
+<script type="text/ng-template" id="topicNode">
+    <div class="topic-tree-node" style="margin-left: 0;">
+        <!-- Topic Row -->
+        <div class="topic-tree-row d-flex align-items-center py-2 px-3 mb-1 rounded-3" style="transition: all 0.3s ease; cursor: pointer;"
+             onmouseenter="this.style.background='rgba(255,255,255,0.04)'" onmouseleave="this.style.background='transparent'">
+
+            <!-- Expand chevron (if has children) -->
+            <span class="me-2" style="width: 18px; text-align: center; flex-shrink: 0;" ng-click="toggleExpand(topic)">
+                <i class="fa-solid fa-chevron-right tree-chevron" ng-if="topic.children && topic.children.length > 0" ng-class="{'rotated': topic.expanded}" style="font-size: 0.65rem; color: var(--text-muted); transition: transform 0.3s ease;"></i>
+                <i class="fa-solid fa-circle" ng-if="!topic.children || topic.children.length === 0" style="font-size: 0.3rem; color: rgba(255,255,255,0.2);"></i>
+            </span>
+
+            <!-- Asset Icon or Status Dot -->
+            <span ng-if="topic.assetType" class="me-2" style="font-size: 0.8rem; flex-shrink: 0; width: 18px; text-align: center;">
+                <i class="fa-solid {{getAssetIcon(topic.assetType)}}" style="opacity: 0.9;"></i>
+            </span>
+            <span ng-if="!topic.assetType" class="status-dot me-2" ng-class="getStatusBadgeClass(topic.status)" style="width: 8px; height: 8px; border-radius: 50; flex-shrink: 0;"></span>
+
+            <!-- Title & Progress -->
+            <div class="flex-grow-1 d-flex align-items-center text-truncate pe-2" ng-click="toggleExpand(topic)">
+                <span class="small fw-medium text-truncate" style="color: var(--text-primary);">{{topic.title}}</span>
+                <span ng-if="topic.progress" class="ms-2 badge bg-dark text-muted p-1" style="font-size: 0.65rem; border: 1px solid rgba(255,255,255,0.05);">
+                    {{topic.progress.completed}}/{{topic.progress.total}}
+                </span>
+            </div>
+
+            <!-- Status dropdown -->
+            <select class="form-select form-select-sm tree-status-select" 
+                    ng-model="topic.status" 
+                    ng-change="updateTopicStatus(topic)" 
+                    ng-disabled="!topic.isLeaf"
+                    ng-click="$event.stopPropagation()">
+                <option value="To-Do">To-Do</option>
+                <option value="In Progress">In Progress</option>
+                <option value="Mastered">Mastered</option>
+            </select>
+
+            <!-- Action buttons -->
+            <div class="topic-actions ms-2 d-flex gap-1 align-items-center" style="min-width: 80px; justify-content: flex-end;">
+                <!-- Resource Actions -->
+                <div ng-if="topic.assetType || topic.url || topic.fileUrl || topic.content" class="d-flex gap-2 me-1">
+                    <i class="fa-solid fa-eye text-primary cursor-pointer hover-opacity" 
+                       style="font-size: 0.8rem;" 
+                       ng-click="previewAsset(topic); $event.stopPropagation();"
+                       title="Preview Resource"></i>
+                </div>
+                <!-- Structural Actions -->
+                <i ng-if="!topic.assetType" class="fa-solid fa-folder-plus text-muted cursor-pointer hover-opacity" style="font-size: 0.8rem;" ng-click="showSubTopicForm(topic._id); $event.stopPropagation();" title="Add Sub-topic"></i>
+                <i ng-if="!topic.assetType" class="fa-solid fa-paperclip text-muted cursor-pointer hover-opacity" style="font-size: 0.8rem;" ng-click="openAssetModal(topic._id); $event.stopPropagation();" title="Add Resource"></i>
+                <!-- Delete -->
+                <i class="fa-solid fa-trash-can text-danger cursor-pointer hover-opacity ms-1" style="font-size: 0.8rem;" ng-click="deleteTopic(topic._id); $event.stopPropagation();" title="Delete"></i>
+            </div>
+        </div>
+
+        <!-- Add Sub-Topic Form (inline) -->
+
+        <!-- Add Sub-Topic Form (inline) -->
+        <div ng-if="activeParentId === topic._id" class="ms-4 mb-2 animate-fade-in">
+            <form class="d-flex gap-2" ng-submit="addSubTopic(topic._id)">
+                <input type="text" class="form-control form-control-sm" placeholder="Sub-topic title..." ng-model="forms.newSubTopicTitle" required style="font-size: 0.8rem;">
+                <button type="submit" class="btn btn-sm btn-primary px-2 flex-shrink-0" style="font-size: 0.75rem;"><i class="fa-solid fa-plus"></i></button>
+                <button type="button" class="btn btn-sm btn-secondary px-2 flex-shrink-0" style="font-size: 0.75rem;" ng-click="closeSubTopicForm()"><i class="fa-solid fa-xmark"></i></button>
+            </form>
+        </div>
+
+        <!-- Recursive Children -->
+        <div ng-if="topic.expanded && topic.children && topic.children.length > 0" class="tree-children" style="margin-left: 20px; border-left: 1px solid rgba(255,255,255,0.06); padding-left: 8px;">
+            <div ng-repeat="topic in topic.children" ng-include="'topicNode'"></div>
+        </div>
+    </div>
+</script>
+
+<!-- ═══ Asset Modal ═══ -->
+<div class="modal fade" id="vaultAssetModal" tabindex="-1">
+    <div class="modal-dialog">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title text-white"><i class="fa-solid fa-paperclip me-2"></i>Attach Asset</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+            </div>
+            <form ng-submit="createAsset()">
+                <div class="modal-body">
+                    <div class="mb-3">
+                        <label class="form-label text-light">Asset Name</label>
+                        <input type="text" class="form-control" ng-model="newAsset.title" required>
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label text-light">Asset Type</label>
+                        <select class="form-select" ng-model="newAsset.assetType" required>
+                            <option value="Link">Web Link</option>
+                            <option value="Video">Video Link</option>
+                            <option value="PDF">PDF Document</option>
+                            <option value="PPT">PowerPoint</option>
+                            <option value="Spreadsheet">Excel / Spreadsheet</option>
+                            <option value="File">Other File</option>
+                        </select>
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label text-light d-block">Source</label>
+                        <div class="btn-group w-100 mb-2">
+                            <input type="radio" class="btn-check" name="vaultAssetInput" id="vaultAsLink" value="link" ng-model="newAsset.inputType">
+                            <label class="btn btn-outline-primary" for="vaultAsLink"><i class="fa-solid fa-link"></i> URL</label>
+                            <input type="radio" class="btn-check" name="vaultAssetInput" id="vaultAsFile" value="file" ng-model="newAsset.inputType">
+                            <label class="btn btn-outline-primary" for="vaultAsFile"><i class="fa-solid fa-upload"></i> Upload</label>
+                        </div>
+                        <input type="url" class="form-control" placeholder="https://..." ng-model="newAsset.url" ng-show="newAsset.inputType === 'link'" ng-required="newAsset.inputType === 'link'">
+                        <input type="file" class="form-control" file-model="newAsset.file" ng-show="newAsset.inputType === 'file'" ng-required="newAsset.inputType === 'file'">
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancel</button>
+                    <button type="submit" class="btn btn-primary">Save Asset</button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
+<!-- ═══ Preview Modal ═══ -->
+<div class="modal fade" id="vaultPreviewModal" tabindex="-1">
+    <div class="modal-dialog modal-fullscreen">
+        <div class="modal-content border-0" style="background-color: #1f1f1f;">
+            <div class="modal-header border-0 d-flex justify-content-between align-items-center py-2 px-4" style="background-color: #0f0f0f;">
+                <div class="d-flex align-items-center">
+                    <button type="button" class="btn btn-link text-white text-decoration-none p-0 me-3 fs-5 shadow-none" data-bs-dismiss="modal"><i class="fa-solid fa-arrow-left"></i></button>
+                    <h5 class="modal-title text-white fw-semibold mb-0 text-truncate" style="max-width: 400px;">{{previewAssetData.title}}</h5>
+                </div>
+                <div>
+                    <a ng-if="resolvedUrl" href="{{resolvedUrl}}" target="_blank" download class="btn btn-outline-light border-0 me-2 rounded-circle" style="width: 40px; height: 40px; line-height: 26px;" title="Download"><i class="fa-solid fa-download"></i></a>
+                    <a ng-if="resolvedUrl" href="{{resolvedUrl}}" target="_blank" class="btn btn-outline-light border-0 me-2 rounded-circle" style="width: 40px; height: 40px; line-height: 26px;" title="Open Link"><i class="fa-solid fa-external-link-alt"></i></a>
+                </div>
+            </div>
+            <div class="modal-body p-0 m-0" style="background: #323639; overflow: hidden;">
+                <!-- PDF View -->
+                <object ng-if="previewType === 'pdf'" data="{{previewUrl}}" type="application/pdf" width="100%" height="100%">
+                    <div class="h-100 d-flex align-items-center justify-content-center text-white flex-column p-4 text-center">
+                        <i class="fa-solid fa-file-pdf fs-1 mb-3 text-danger"></i>
+                        <p class="mb-0">It appears your browser does not support inline PDFs. <a href="{{resolvedUrl}}" target="_blank" class="text-primary text-decoration-underline">Click here to download the PDF</a>.</p>
+                    </div>
+                </object>
+                
+                <!-- Native Video View -->
+                <div ng-if="previewType === 'video-native'" class="h-100 d-flex align-items-center justify-content-center bg-black">
+                    <video controls autoplay class="w-100 h-100" style="max-height: 100vh;">
+                        <source ng-src="{{previewUrl}}" type="video/mp4">
+                        Your browser does not support the video tag.
+                    </video>
+                </div>
+
+                <!-- Embed Video View (YT/Vimeo) -->
+                <iframe ng-if="previewType === 'video-embed'" ng-src="{{previewUrl}}" frameborder="0" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" allowfullscreen style="width: 100%; height: 100%; border: none;"></iframe>
+
+                <!-- Google Viewer (PPT/Excel) -->
+                <iframe ng-if="previewType === 'google-viewer'" ng-src="{{previewUrl}}" style="width: 100%; height: 100%; border: none;"></iframe>
+
+                <!-- Fallback/Legacy -->
+                <iframe ng-if="previewType === 'native'" ng-src="{{previewUrl}}" style="width: 100%; height: 100%; border: none;"></iframe>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- --- Edit Topic Modal --- -->
+<div class="modal fade" id="vaultEditTopicModal" tabindex="-1">
+    <div class="modal-dialog modal-sm">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title text-white"><i class="fa-solid fa-pen me-2"></i>Edit Topic</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+            </div>
+            <form ng-submit="saveTopicEdit()">
+                <div class="modal-body">
+                    <input type="text" class="form-control" ng-model="editTopicData.title" required autofocus>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary btn-sm" data-bs-dismiss="modal">Cancel</button>
+                    <button type="submit" class="btn btn-primary btn-sm">Save Changes</button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>

@@ -1,0 +1,54 @@
+<!-- ═══ Login ═══ -->
+<div class="row justify-content-center animate-fade-in">
+    <div class="col-md-5 col-lg-4">
+        <div class="glass-card" style="border: 1px solid rgba(108,92,231,0.15);">
+            <!-- Logo -->
+            <div class="text-center mb-4">
+                <div class="animate-float d-inline-block mb-3">
+                    <i class="fa-solid fa-layer-group" style="font-size: 2.8rem; background: var(--primary-gradient); -webkit-background-clip: text; background-clip: text; -webkit-text-fill-color: transparent;"></i>
+                </div>
+                <h3 class="fw-bold text-white mb-1">Welcome Back</h3>
+                <p class="text-muted small">Sign in to Academy Hub</p>
+            </div>
+
+            <!-- Error Alert -->
+            <div class="alert alert-danger py-2 rounded-3" ng-if="error" style="background: rgba(244,63,94,0.15); border: 1px solid rgba(244,63,94,0.3); color: #fda4af; font-size: 0.85rem;">
+                <i class="fa-solid fa-circle-exclamation me-1"></i> {{error}}
+            </div>
+
+            <form ng-submit="login()">
+                <div class="mb-3">
+                    <label class="form-label text-muted small fw-semibold">Email Address</label>
+                    <div class="position-relative">
+                        <i class="fa-solid fa-envelope position-absolute" style="left: 14px; top: 50%; transform: translateY(-50%); color: #64748b; font-size: 0.85rem;"></i>
+                        <input type="email" class="form-control" ng-model="credentials.email" required placeholder="you@example.com" style="padding-left: 40px;">
+                    </div>
+                </div>
+                <div class="mb-4">
+                    <label class="form-label text-muted small fw-semibold">Password</label>
+                    <div class="position-relative">
+                        <i class="fa-solid fa-lock position-absolute" style="left: 14px; top: 50%; transform: translateY(-50%); color: #64748b; font-size: 0.85rem;"></i>
+                        <input type="password" class="form-control" ng-model="credentials.password" required placeholder="••••••••" style="padding-left: 40px;">
+                    </div>
+                </div>
+                <button type="submit" class="btn btn-primary w-100 py-2 mb-3" ng-disabled="loading">
+                    <span ng-if="!loading"><i class="fa-solid fa-arrow-right-to-bracket me-2"></i>Sign In</span>
+                    <span ng-if="loading"><i class="fa-solid fa-circle-notch fa-spin me-2"></i>Signing in...</span>
+                </button>
+
+                <!-- Unified Google Auth -->
+                <div class="text-center my-3 position-relative">
+                    <hr class="opacity-10">
+                    <span class="position-absolute top-50 start-50 translate-middle px-3 small text-muted bg-dark-glass" style="background: #1a1a2e; z-index: 1;">OR</span>
+                </div>
+
+                <div id="googleBtn" class="w-100 mb-4 d-flex justify-content-center"></div>
+            </form>
+
+            <div class="text-center">
+                <span class="text-muted small">Don't have an account?</span>
+                <a href="#!/register" class="small fw-semibold text-decoration-none" style="color: var(--neon-cyan);"> Create one</a>
+            </div>
+        </div>
+    </div>
+</div>
